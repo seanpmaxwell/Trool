@@ -1,5 +1,5 @@
 import csvToJson from 'csvtojson';
-import loggerLib, { JetLogger, LoggerModes } from 'jet-logger';
+import loggerLib from 'jet-logger';
 
 import DecisionTable from './DecisionTable';
 
@@ -44,7 +44,7 @@ type TImportsHolder = Record<string, TImport>;
 
 class Trool {
 
-  private logger: JetLogger;
+  private logger?: typeof loggerLib;
   private csvImports: TImportsHolder;
   private decisionTables: DecisionTable[];
 
@@ -53,9 +53,7 @@ class Trool {
    */
   public constructor(showLogs?: boolean) {
     // Logs
-    if (showLogs === false) {
-      this.logger = new JetLogger(LoggerModes.Off);
-    } else {
+    if (showLogs !== false) {
       this.logger = loggerLib;
     }
     // Temp
@@ -119,7 +117,7 @@ class Trool {
     }
     const importName = firstCellArr[1];
     if (Object.prototype.hasOwnProperty.call(imports, importName)) {
-      this.logger.warn(Msgs.Warnings.ImportName + importName);
+      this.logger?.warn(Msgs.Warnings.ImportName + importName);
     }
     return importName;
   }
@@ -177,10 +175,10 @@ class Trool {
     // Check table count
     const tableCount = this.decisionTables.length;
     if (tableCount === 0) {
-      this.logger.warn(Msgs.Warnings.NoTbls);
+      this.logger?.warn(Msgs.Warnings.NoTbls);
       return factsHolder;
     } else {
-      this.logger.info(tableCount + Msgs.ApplyingRules);
+      this.logger?.info(tableCount + Msgs.ApplyingRules);
     }
     // Apply rules
     const imports = this.combineImports(this.csvImports, memImports),
